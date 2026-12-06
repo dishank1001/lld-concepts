@@ -1,7 +1,7 @@
 // Legacy gym billing. It works today, but every new plan or discount makes it worse.
 
 import { MemberAccount } from "./accounts/MemberAccount";
-import { MonthlyStudentMembership } from "./models/Membership";
+import { AnnualMembership, MonthlyStudentMembership } from "./models/Membership";
 
 // TODO: AnnualCorporateMembership. Product also wants a Family discount next quarter.
 
@@ -15,3 +15,6 @@ acct.status = "Active"; // support desk unfreezes the member
 console.log("check-in after support fix:", acct.checkIn());
 acct.cancel();
 console.log("balance after cancel:", acct.balance);
+
+const annualAccount = new MemberAccount("A1", new AnnualMembership());
+annualAccount.topUp(50000);
