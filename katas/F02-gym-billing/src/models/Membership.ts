@@ -1,6 +1,6 @@
 export interface Period {
     name: string,
-    monthlyFee(): number, //paise
+    monthlyFee(): number, //paise can be fractional membership handels rounding
 }
 
 export interface Discount {
@@ -18,7 +18,7 @@ export class Monthly implements Period {
 export class Annual implements Period {
     name = 'ANNUAL';
     monthlyFee() {
-        return Math.round(1499900/12)
+        return 1499900/12
     }
 }
 
