@@ -1,39 +1,36 @@
-type DiscountType = 'NONE' | 'STUDENT' | 'CORPORATE';
-type PlanName = 'MONTHLY' | 'ANNUAL'
-
 export interface Period {
-    planName: PlanName,
+    name: string,
     monthlyFee(): number,
 }
 
 export interface Discount {
-    discountType: DiscountType,
+    name: string,
     discountPerc(): number
 }
 
 export class Monthly implements Period {
-    planName = 'MONTHLY' as const;
+    name = 'MONTHLY';
     monthlyFee() {
         return 1499
     }
 }
 
 export class Annual implements Period {
-    planName = 'ANNUAL' as const;
+    name = 'ANNUAL';
     monthlyFee() {
         return 14999/12
     }
 }
 
 export class Student implements Discount {
-    discountType = 'STUDENT' as const
+    name = 'STUDENT'
     discountPerc() {
         return 0.85
     }
 }
 
 export class Corporate implements Discount {
-    discountType = 'CORPORATE' as const
+    name = 'CORPORATE'
     discountPerc() {
         return 0.9
     }
