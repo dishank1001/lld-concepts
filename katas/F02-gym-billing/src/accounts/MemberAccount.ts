@@ -1,4 +1,8 @@
-import { LowBalance, SubscriptionCancelled } from "../exceptions/DomainError";
+import {
+  InvalidAmount,
+  LowBalance,
+  SubscriptionCancelled,
+} from "../exceptions/DomainError";
 import { Membership } from "../models/Membership";
 
 type Status = "ACTIVE" | "FROZEN" | "CANCELLED";
@@ -7,14 +11,22 @@ export class MemberAccount {
   private status: Status = "ACTIVE";
   private balance: number = 0;
 
-  constructor(private readonly memberId: string, private readonly membership: Membership) {}
+  constructor(
+    private readonly memberId: string,
+    private readonly membership: Membership,
+  ) {}
 
   topUp(paise: number): void {
+    // allowing any account status to top up for now
+    if (!Number.isInteger(paise) || paise <= 0)
+      throw new InvalidAmount(
+        `Top-up must be a positive whole number of paise, got ${paise}`,
+      );
     this.balance = this.balance + paise;
   }
 
   getBalance(): number {
-    return this.balance
+    return this.balance;
   }
 
   chargeMonthly(): number {
@@ -36,7 +48,7 @@ export class MemberAccount {
         );
       }
       default: {
-        const unreachable: never = this.status
+        const unreachable: never = this.status;
         throw new Error(`Unhandled status: ${unreachable}`);
       }
     }
@@ -49,6 +61,10 @@ export class MemberAccount {
       case "FROZEN":
       case "CANCELLED":
         return false;
+      default: {
+        const unreachable: never = this.status;
+        throw new Error(`Unhandled status: ${unreachable}`);
+      }
     }
   }
 
@@ -61,6 +77,10 @@ export class MemberAccount {
         break;
       case "CANCELLED":
         throw new SubscriptionCancelled("Cannot freeze a cancelled membership");
+      default: {
+        const unreachable: never = this.status;
+        throw new Error(`Unhandled status: ${unreachable}`);
+      }
     }
   }
 
@@ -69,24 +89,38 @@ export class MemberAccount {
       case "ACTIVE":
         break;
       case "FROZEN":
-        this.status = 'ACTIVE'
+        this.status = "ACTIVE";
         break;
       case "CANCELLED":
-        throw new SubscriptionCancelled("Cannot unfreeze a cancelled membership");
+        throw new SubscriptionCancelled(
+          "Cannot unfreeze a cancelled membership",
+        );
+      default: {
+        const unreachable: never = this.status;
+        throw new Error(`Unhandled status: ${unreachable}`);
+      }
     }
   }
 
   cancel() {
     // refund half of one month's fee
     switch (this.status) {
-        case 'ACTIVE':
-        case "FROZEN": {
-            this.balance = Math.round(this.balance + this.membership.monthlyFee() / 2);
-            this.status = "CANCELLED";
-            break;
-        }
-        case 'CANCELLED':
-            throw new SubscriptionCancelled("Cannot cancel a already cancelled membership");
+      case "ACTIVE":
+      case "FROZEN": {
+        this.balance = Math.round(
+          this.balance + this.membership.monthlyFee() / 2,
+        );
+        this.status = "CANCELLED";
+        break;
+      }
+      case "CANCELLED":
+        throw new SubscriptionCancelled(
+          "Cannot cancel a already cancelled membership",
+        );
+      default: {
+        const unreachable: never = this.status;
+        throw new Error(`Unhandled status: ${unreachable}`);
+      }
     }
   }
 }

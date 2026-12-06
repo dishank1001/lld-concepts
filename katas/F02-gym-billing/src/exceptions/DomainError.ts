@@ -7,3 +7,4 @@ export class DomainError extends Error {
 
 export class LowBalance extends DomainError {}
 export class SubscriptionCancelled extends DomainError {}
+export class InvalidAmount extends DomainError {}
