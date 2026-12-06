@@ -1,3 +1,4 @@
+import { MemberAccount } from "./accounts/MemberAccount";
 import { Annual, Corporate, Membership, Monthly, Student } from "./models/Membership";
 
 const acctMonthlyNoDiscount = new Membership(new Monthly())
@@ -14,3 +15,20 @@ console.log(`Monthly corporate discount ${acctMonthlyCorporateDiscount.monthlyFe
 console.log(`Annual no discount ${acctAnnualNoDiscount.monthlyFee()}`)
 console.log(`Annual student discount ${acctAnnualStudentDiscount.monthlyFee()}`)
 console.log(`Annual corporate discount ${acctAnnualCorporateDiscount.monthlyFee()}`)
+
+const annualCorpMember = new MemberAccount('C1', acctAnnualCorporateDiscount)
+annualCorpMember.topUp(500000)
+console.log("charged:", annualCorpMember.chargeMonthly(), "balance:", annualCorpMember.getBalance());
+
+annualCorpMember.freeze();
+
+console.log("check-in while frozen:", annualCorpMember.checkIn());
+
+annualCorpMember.unfreeze() // support desk unfreezes the member
+
+console.log("check-in after support fix:", annualCorpMember.checkIn());
+
+annualCorpMember.cancel();
+
+console.log("balance after cancel:", annualCorpMember.getBalance());
+
