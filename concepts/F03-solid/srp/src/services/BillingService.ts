@@ -1,7 +1,7 @@
 import { DuplicateBillError, InvalidReadingError, NotFoundError } from "../exceptions/DomainError";
-import { Bills } from "../models/Bills";
+import { Bill } from "../models/Bill";
 import { Consumer } from "../models/Consumer";
-import { InMemoryRepository } from "../repositories/InMemoryRepository";
+import { Repository } from "../repositories/Repository";
 import { BillFormatter } from "./BillFormatter";
 import { TariffCalculator } from "./TariffCalculator";
 
@@ -9,8 +9,8 @@ export class BillingService {
     constructor(
         private readonly tariff: TariffCalculator, 
         private readonly formatter: BillFormatter,
-        private billsStore: InMemoryRepository<Bills>,
-        private consumerStore: InMemoryRepository<Consumer>,
+        private readonly billsStore: Repository<Bill>,
+        private readonly consumerStore: Repository<Consumer>,
     ) {}
 
     generate(consumerId: string, month: string, units: number): string {
@@ -24,18 +24,18 @@ export class BillingService {
            throw new InvalidReadingError(`Please pass valid units ${units}`) 
         }
 
-        const allBills = this.billsStore.findAll()
+        const billKey = `${consumerId}:${month}`
 
-        const isBillAlreadyExist = allBills.find((bill) => bill.consumerId === consumerId && bill.month === month)
+        const existing = this.billsStore.findById(billKey)
 
-        if (isBillAlreadyExist) {
+        if (existing) {
             throw new DuplicateBillError(`Bill for month ${month} already exist for consumer ${consumerId}`) 
         }
 
         const totalAmountPaise = this.tariff.calculateAmount(units)
 
-        const bill: Bills = {
-            id: `${consumerId}:${month}`,
+        const bill: Bill = {
+            id: billKey,
             consumerId: consumer.id,
             month: month,
             units: units,
@@ -44,6 +44,6 @@ export class BillingService {
         
         this.billsStore.save(bill)
 
-        return this.formatter.format(consumer, units, totalAmountPaise)
+        return this.formatter.format(consumer, bill)
     }
 }

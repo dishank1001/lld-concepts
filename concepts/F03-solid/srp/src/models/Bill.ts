@@ -1,4 +1,4 @@
-export interface Bills {
+export interface Bill {
     id: string,
     consumerId: string,
     month: string,
