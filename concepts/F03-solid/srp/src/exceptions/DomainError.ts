@@ -5,4 +5,6 @@ export class DomainError extends Error {
   }
 }
 
+export class NotFoundError extends DomainError {}
 export class InvalidReadingError extends DomainError {}
+export class DuplicateBillError extends DomainError {}

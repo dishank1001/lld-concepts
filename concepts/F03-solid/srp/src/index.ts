@@ -1,5 +1,7 @@
 import { DomainError } from "./exceptions/DomainError"
+import { Bills } from "./models/Bills"
 import { Consumer } from "./models/Consumer"
+import { InMemoryRepository } from "./repositories/InMemoryRepository"
 import { BillFormatter } from "./services/BillFormatter"
 import { BillingService } from "./services/BillingService"
 import { TariffCalculator } from "./services/TariffCalculator"
@@ -11,23 +13,39 @@ function main() {
     }
 
     const vijay: Consumer = {
-        id: 'C2',
+        id: 'V1',
         name: 'Vijay Verma',
     }
 
-    const billingService = new BillingService(new TariffCalculator(), new BillFormatter())
+    const ConsumerStore = new InMemoryRepository<Consumer>()
+    const BillsStore = new InMemoryRepository<Bills>()
+    
+    ConsumerStore.save(asha)
+    ConsumerStore.save(vijay)
 
-    console.log(billingService.generate(asha, 250))
-    console.log(billingService.generate(vijay, 350))
-    console.log(billingService.generate(vijay, -251))
+
+    const billingService = new BillingService(
+        new TariffCalculator(), 
+        new BillFormatter(),
+        BillsStore,
+        ConsumerStore,
+    )
+
+
+
+    console.log(billingService.generate('C1', '2026-11', 250))
+    console.log(billingService.generate('V1', '2026-11', 350))
+
+    // billingService.generate('C2', '2026-11', 350)
+    // billingService.generate('C1', '2026-11', -350)
+    // billingService.generate('C1', '2026-11', 350)
 }
 
 try {
     main()
 } catch (error) {
     if (error instanceof DomainError) {
-        console.error(`${error.name}: ${error.message}`)
-        process.exitCode = 1
+        console.log(`Rejected: ${error.name}: ${error.message}`)
     } else {
         throw error
     }
