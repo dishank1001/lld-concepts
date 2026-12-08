@@ -1,26 +1,25 @@
 import { DomainError } from "./exceptions/DomainError"
 import { Consumer } from "./models/Consumer"
+import { BillFormatter } from "./services/BillFormatter"
 import { BillingService } from "./services/BillingService"
+import { TariffCalculator } from "./services/TariffCalculator"
 
 function main() {
-    const consumer1: Consumer = {
+    const asha: Consumer = {
         id: 'C1',
         name: 'Asha Verma',
-        units: 250
     }
 
-    const consumer2: Consumer = {
+    const viay: Consumer = {
         id: 'C2',
         name: 'Vijay Verma',
-        units: 350
     }
 
-    const consumer1Bill = new BillingService(consumer1)
-    console.log(consumer1Bill.generateBill())
+    const billingService = new BillingService(new TariffCalculator(), new BillFormatter())
 
-    const consumer2Bill = new BillingService(consumer2)
-    console.log(consumer2Bill.generateBill())
-    
+    console.log(billingService.generate(asha, 250))
+    console.log(billingService.generate(viay, 350))
+    console.log(billingService.generate(viay, -251))
 }
 
 try {

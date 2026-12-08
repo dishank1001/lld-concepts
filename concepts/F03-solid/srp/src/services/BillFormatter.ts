@@ -1,11 +1,7 @@
 import { Consumer } from "../models/Consumer";
 
 export class BillFormatter {
-    constructor(private readonly consumer: Consumer, private readonly amount: number) {}
-
-    printBillText(): string {
-        return `Bill for ${this.consumer.name} (${this.consumer.id})
-                Units: ${this.consumer.units}
-                Amount: ₹${this.amount}.00`
+    format(consumer: Consumer, units: number, totalAmountPaise: number): string {
+        return [`Bill for ${consumer.name} (${consumer.id})`, `Units: ${units}`, `Amount: ₹${(totalAmountPaise / 100).toFixed(2)}`].join('\n')
     }
 }

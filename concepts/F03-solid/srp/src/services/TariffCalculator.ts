@@ -1,17 +1,25 @@
+const SLABS = [
+  { upTo: 100,      ratePaise: 300 },
+  { upTo: 300,      ratePaise: 500 },
+  { upTo: Infinity, ratePaise: 800 },
+]
+
 export class TariffCalculator {
-    constructor(private readonly units: number) {}
+  calculateAmount(units: number): number {
+    let totalAmount = 0;
+    let lastUnit = 0
 
-    calculateAmount(): number {
-        let totalAmount = 0;
-
-        if (this.units <= 100) {
-            totalAmount = this.units*3
-        } else if (this.units >= 101 && this.units <=300) {
-            totalAmount = 300 + (this.units - 100)*5
+    for (const {upTo, ratePaise} of SLABS) {
+        if (units < upTo) {
+            totalAmount = totalAmount + units * ratePaise
+            break
         } else {
-            totalAmount = 300 + 1000 + (this.units - 300)*8
+            totalAmount = totalAmount + (upTo - lastUnit) * ratePaise
+            units = units - upTo
+            lastUnit = upTo
         }
-
-        return totalAmount
     }
+    
+    return totalAmount
+  }
 }

@@ -5,4 +5,4 @@ export class DomainError extends Error {
   }
 }
 
-// export class LowBalance extends DomainError {}
+export class NegativeUnitsNotAllowed extends DomainError {}
