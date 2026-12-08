@@ -10,7 +10,7 @@ function main() {
         name: 'Asha Verma',
     }
 
-    const viay: Consumer = {
+    const vijay: Consumer = {
         id: 'C2',
         name: 'Vijay Verma',
     }
@@ -18,8 +18,8 @@ function main() {
     const billingService = new BillingService(new TariffCalculator(), new BillFormatter())
 
     console.log(billingService.generate(asha, 250))
-    console.log(billingService.generate(viay, 350))
-    console.log(billingService.generate(viay, -251))
+    console.log(billingService.generate(vijay, 350))
+    console.log(billingService.generate(vijay, -251))
 }
 
 try {

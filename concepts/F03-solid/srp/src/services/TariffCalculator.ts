@@ -7,15 +7,16 @@ const SLABS = [
 export class TariffCalculator {
   calculateAmount(units: number): number {
     let totalAmount = 0;
+    let remaining = units
     let lastUnit = 0
 
     for (const {upTo, ratePaise} of SLABS) {
-        if (units < upTo) {
-            totalAmount = totalAmount + units * ratePaise
+        if (remaining < (upTo - lastUnit)) {
+            totalAmount = totalAmount + remaining * ratePaise
             break
         } else {
             totalAmount = totalAmount + (upTo - lastUnit) * ratePaise
-            units = units - upTo
+            remaining = remaining - (upTo - lastUnit)
             lastUnit = upTo
         }
     }

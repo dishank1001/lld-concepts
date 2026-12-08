@@ -5,4 +5,4 @@ export class DomainError extends Error {
   }
 }
 
-export class NegativeUnitsNotAllowed extends DomainError {}
+export class InvalidReadingError extends DomainError {}
